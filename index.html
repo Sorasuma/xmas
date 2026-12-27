@@ -484,7 +484,14 @@ function loginPage(){
   const em=$('input',{type:'text',placeholder:'Email',autocomplete:'username'});
   const pw=$('input',{type:'text',placeholder:'Пароль',autocomplete:'current-password'});pw.type='password';
   const err=$('div',{class:'handle'});
-  const go=async()=>{const r=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(r.error)err.textContent='Неверный email или пароль'};
+  const go=async()=>{
+  err.textContent='Входим…';
+  try{
+    if(!sb) throw new Error('библиотека Supabase не загрузилась (cdn.jsdelivr.net)');
+    const {error}=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
+    err.textContent=error?'Не удалось войти: '+error.message:'';
+  }catch(e){err.textContent='Не удалось войти: '+e.message}
+};
   pw.addEventListener('keydown',e=>e.key==='Enter'&&go());
   return $('div',{style:'max-width:420px;margin:10vh auto 0'},$('h1',{},'Тайный Санта ',$('em',{text:'для художников'})),$('p',{class:'sub',text:'Вход только для организаторов.'}),
     $('div',{class:'sheet'},em,pw,err,$('button',{class:'wine',text:'Войти',onclick:go})));
